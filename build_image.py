@@ -277,37 +277,45 @@ def draw_map(d, box):
 CARDS = [
     # (num, headline, caption, draw_fn)
     (2, "1,246 DRONES DOWNED",
-     "Russia claims 1,246 Ukrainian drones downed overnight; Kyiv proposes a Black Sea ceasefire.",
+     "Russia claims 1,246 drones downed in a night; nine killed in Ukraine, seven in Nizhyn.",
      draw_drones),
     (3, "KMT HOLDS TAIPEI",
-     "KMT holds Taipei and New Taipei as Taiwan votes in local elections and a nuclear referendum.",
+     "KMT holds Taipei; DPP gains in its best result in a decade; nuclear vote passes.",
      draw_taiwan),
     (4, "LABOR'S 12-YEAR RULE ENDS",
-     "The Liberal-National Coalition wins a landslide in Victoria, ending 12 years of Labor rule.",
+     "The Liberal-National Coalition wins at least 49 of 88 seats, ending 12 years of Labor rule.",
      draw_victoria),
     (5, "MISSILE AT RIYADH STOPPED",
-     "Saudi defences destroy a Houthi cruise missile aimed at Riyadh, the third weapon in 72 hours.",
+     "Saudi defences stop a Houthi cruise missile at Riyadh as both sides trade strikes.",
      draw_riyadh),
-    (6, "TWO MSF STAFF KILLED",
-     "An Israeli strike kills two MSF staff outside a Gaza City clinic; 17 MSF staff killed in total.",
+    (6, "TWO MSF GUARDS KILLED",
+     "An Israeli strike kills two MSF guards outside a Gaza clinic; 17 MSF staff killed in total.",
      draw_gaza),
     (7, "CULT LEADER GUILTY OF 123 DEATHS",
      "A Mombasa court convicts cult leader Paul Mackenzie of the manslaughter of 123 followers.",
      draw_kenya),
     (8, "WEDDING HIT IN MYANMAR",
-     "An airstrike on a wedding venue kills about 20 people, including children, witnesses say.",
+     "Airstrikes kill dozens over several days; about 20 die at a wedding venue in the northeast.",
      draw_myanmar),
 ]
 
 BRIEFS = [
-    ("SPAIN", "Snap election on Sunday; the PP leads in the polls."),
+    ("SPAIN", "Snap election Sunday; PP and Vox could oust Sánchez."),
     ("GERMANY", "Bundestag passes a record €556bn budget for 2027."),
-    ("IRAN BLOCKADE", "US disables the Palau-flagged ship Pacific Archer."),
-    ("FALKLANDS", "Tribunal rejects Argentina's bid to halt oil drilling, 18–3."),
-    ("PERU", "Air Force helicopter crashes in the VRAEM valley; 8 killed."),
-    ("EL NIÑO", "Floods hit Peru and Ecuador."),
+    ("IRAN BLOCKADE", "US disables Pacific Archer; rial hits record low."),
+    ("FALKLANDS", "Tribunal rejects Argentina's bid to halt drilling, 18–3."),
+    ("PERU", "Air Force helicopter crashes in the VRAEM; 8 killed."),
+    ("EL NIÑO", "Floods hit Peru and Ecuador; 34 dead in Ecuador."),
     ("ISRAEL", "Netanyahu offers a rotating premiership to Eisenkot."),
     ("KAMCHATKA", "Earthquake, magnitude 6.2–6.7."),
+    ("EU BUDGET", "No 2028–2034 budget deal; Ukraine loan in limbo."),
+    ("NEW ZEALAND", "Hung parliament; Opportunity Party kingmaker."),
+    ("ALBANIA", "Student protests turn violent in Tirana; 30+ injured."),
+    ("UGANDA", "Africa's first mRNA Ebola vaccine trial begins."),
+    ("KUWAIT", "Iranian-made drone killed two Italians, Italy says."),
+    ("WALL STREET", "S&P 500 gains 1.6%; online sales set a record."),
+    ("UK ENERGY", "Household bills to rise 26% in January."),
+    ("NORTH KOREA", "Hackers launder record $6.3bn crypto haul."),
 ]
 
 
@@ -331,7 +339,7 @@ def build():
     d.line([M, 126, W - M, 126], fill=INK, width=3)
     d.line([M, 131, W - M, 131], fill=INK, width=1)
     f_sub = font(SANS, 15)
-    sub = "8 illustrated stories  ·  world map  ·  8 briefs  —  Saturday's news from every continent"
+    sub = "8 illustrated stories  ·  world map  ·  16 briefs  —  24 stories from every continent"
     tw = d.textlength(sub, font=f_sub)
     d.text(((W - tw) / 2, 138), sub, font=f_sub, fill=GREY)
 
@@ -349,12 +357,12 @@ def build():
         d.text((tx, ly0 + 40 + i * 38), line, font=f_head, fill=INK)
     f_cap = font(SANS, 15)
     cap = ("An explosion at a mining-explosives depot beside a middle school in Asadabad killed "
-           "10 people, most of them students, and wounded about 100.")
+           "10 people, most of them students, and wounded 110.")
     for i, line in enumerate(wrap(d, cap, f_cap, tw_text)):
         d.text((tx, ly0 + 124 + i * 20), line, font=f_cap, fill=INK)
     d.line([tx, ly1 - 34, W - M - 14, ly1 - 34], fill=FAINT, width=1)
     f_stat = font(SANS_B, 14)
-    d.text((tx, ly1 - 28), "10 KILLED  ·  ~100 WOUNDED  ·  NEGLIGENCE BLAMED", font=f_stat, fill=NAVY)
+    d.text((tx, ly1 - 28), "10 KILLED  ·  110 WOUNDED  ·  NEGLIGENCE BLAMED", font=f_stat, fill=NAVY)
 
     # ---- story cards: 4 per row, 2 rows; last slot of row 2 is the map ----
     cw, ch, gap = 234, 176, 12
@@ -394,19 +402,20 @@ def build():
     f_bt = font(SANS, 13)
     col_w = (CW - 24) // 2
     for i, (place, text) in enumerate(BRIEFS):
-        col, row = divmod(i, 4)
+        col, row = divmod(i, 8)
         bx = M + col * (col_w + 24)
-        by = ty0 + 36 + row * 44
+        by = ty0 + 36 + row * 22
         lead = place + " — "
         lw = d.textlength(lead, font=f_bp)
+        line = text
+        # every brief must fit on one line in its column; fail loudly otherwise
+        assert d.textlength(line, font=f_bt) <= col_w - lw, f"brief too long: {place}"
         d.text((bx, by), lead, font=f_bp, fill=RED)
-        lines = wrap(d, text, f_bt, col_w - lw)
-        for j, line in enumerate(lines[:2]):
-            d.text((bx + lw, by + j * 17), line, font=f_bt, fill=INK)
+        d.text((bx + lw, by), line, font=f_bt, fill=INK)
     # ---- footer ----
     d.line([M, 972, W - M, 972], fill=INK, width=1)
     f_ft = font(SANS, 11)
-    foot = "Sources: AP · Reuters · MSF · OneTurn · Horizon · TFI · IQMIA  —  Drawn in code; no photographs"
+    foot = "Sources: AP · Reuters · BBC · Guardian · OneTurn · MSF · Al Jazeera  —  Drawn in code; no photographs"
     tw = d.textlength(foot, font=f_ft)
     d.text(((W - tw) / 2, 980), foot, font=f_ft, fill=GREY)
     return img
